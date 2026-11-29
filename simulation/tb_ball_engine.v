@@ -5,11 +5,13 @@ module tb_ball_engine;
     always #5 clk100 = !clk100;
 
     reg reset = 1, frame_tick = 0, game_active = 0;
+    reg [9:0] p1_y = 0, p2_y = 0;
     wire signed [10:0] ball_x, ball_y;
 
     ball_engine dut (
         .clk100(clk100), .reset(reset), .frame_tick(frame_tick),
-        .game_active(game_active), .ball_x(ball_x), .ball_y(ball_y)
+        .game_active(game_active), .p1_y(p1_y), .p2_y(p2_y),
+        .ball_x(ball_x), .ball_y(ball_y)
     );
 
     task check_position;
@@ -19,6 +21,14 @@ module tb_ball_engine;
             @(negedge clk100);
             if (ball_x !== x || ball_y !== y)
                 $fatal(1, "Expected (%0d, %0d), got (%0d, %0d)", x, y, ball_x, ball_y);
+        end
+    endtask
+
+    task expect_x;
+        input signed [10:0] x;
+        begin
+            if (ball_x !== x)
+                $fatal(1, "Expected X=%0d, got %0d", x, ball_x);
         end
     endtask
 
@@ -57,14 +67,38 @@ module tb_ball_engine;
         // Reach each wall from the normal serve, then check the direction change.
         check_y_after_frames(78, 470);
         check_y_after_frames(1, 472);
-        if (ball_x !== 11'sd632)
-            $fatal(1, "Bottom bounce changed horizontal movement");
+        expect_x(632);
         check_y_after_frames(1, 469);
         check_y_after_frames(156, 1);
         check_y_after_frames(1, 0);
         check_y_after_frames(1, 3);
 
-        $display("PASS: centre reset, frame gating, pause/resume, and both wall bounces");
+        // Serve into the right paddle, then follow the return to the left paddle.
+        reset = 1;
+        check_position(316, 236);
+        reset = 0;
+        p1_y = 64;
+        p2_y = 400;
+        check_y_after_frames(71, 449);
+        expect_x(600);
+        check_y_after_frames(1, 452);
+        expect_x(596);
+        check_y_after_frames(141, 70);
+        expect_x(32);
+        check_y_after_frames(1, 67);
+        expect_x(36);
+
+        // These spans touch at Y=449 and share zero rows.
+        reset = 1;
+        check_position(316, 236);
+        reset = 0;
+        p2_y = 385;
+        check_y_after_frames(71, 449);
+        expect_x(600);
+        check_y_after_frames(1, 452);
+        expect_x(604);
+
+        $display("PASS: reset, frame gating, pause/resume, wall bounces, paddle hits and miss");
         $finish;
     end
 endmodule

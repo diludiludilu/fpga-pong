@@ -1,14 +1,23 @@
-# Member 3 milestone 2
+# Member 3 milestone 3
 
 The 8 by 8 ball starts at (316, 236) in the 640 by 480 playfield.
 The signed 11-bit outputs represent the ball's top-left corner.
 An active-high synchronous reset returns it to the centre.
-While the game is active, each frame tick advances X by 4 and
-moves Y by 3 in the current vertical direction.
+While the game is active, each frame tick moves X by 4 and Y by 3
+in their current directions.
 
-At the top (Y = 0) or bottom (Y = 472), the ball position stops at the
-wall and vertical velocity reverses for the next frame. The bottom
-limit leaves all 8 rows of the ball inside the playfield.
+At the top (Y = 0) or bottom (Y = 472), the ball stops at the wall
+and vertical velocity reverses for the next frame.
+
+The proposed paddles are 8 by 64 pixels, with left-edge X positions 24
+and 608. The 10-bit inputs `p1_y` and `p2_y` give their top edges.
+Confirm these dimensions and positions with the renderer and paddle
+owners before integration.
+
+When the ball reaches or crosses an inward paddle face and its next
+vertical span overlaps the paddle, the ball stops at that face and
+horizontal velocity reverses. If the spans only touch, the ball
+continues past the paddle.
 
 Run from the repository root.
 
@@ -17,6 +26,6 @@ iverilog -g2012 -Wall -s tb_ball_engine -o ball_test.vvp rtl/ball_engine.v simul
 vvp ball_test.vvp
 ```
 
-The testbench checks centre reset, frame gating, pause/resume, and
-that the ball reverses Y direction at both walls. Paddle collisions
-and horizontal boundaries are pending.
+The testbench checks centre reset, frame gating, pause/resume, both
+wall bounces, both paddle bounces, and an edge-touch miss. Side exits
+and scoring are pending.

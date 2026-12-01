@@ -1,4 +1,4 @@
-# Member 3 milestone 4
+# Member 3 milestone 5
 
 The 8 by 8 ball starts at (316, 236) in the 640 by 480 playfield.
 The signed 11-bit outputs represent the ball's top-left corner.
@@ -27,6 +27,13 @@ The corresponding point output is high for one system clock cycle.
 On that frame the ball returns to (316, 236) and prepares to serve
 downward toward the player who missed. Reset clears both scores.
 
+The first player to reach `WIN_SCORE` (default 5, supported range 1 to 15)
+wins. The final point still emits its pulse and centres the ball.
+`match_over` then stays high and holds the position and scores until
+the synchronous `reset`. While `match_over` is high, `winner_p2` is 0 for
+Player 1 and 1 for Player 2. The game controller can use these outputs
+for its game-over state and reset the engine to begin a new match.
+
 Run from the repository root.
 
 ```powershell
@@ -35,6 +42,8 @@ vvp ball_test.vvp
 ```
 
 The testbench covers frame gating, pause and resume, wall and paddle
-bounces, an edge-touch miss, both scoring boundaries, a one-clock point
-pulse, and the serve after a point. Winning score, match-over, and
-display integration are pending.
+bounces, an edge-touch miss, both scoring boundaries, one-clock point
+pulses, and the serve after a point. It also checks that either player
+can win, that the scores and ball stay frozen through further frame
+ticks, and that reset clears match state. Integration with the
+display and game controller remains to be verified.

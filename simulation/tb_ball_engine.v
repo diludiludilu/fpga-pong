@@ -8,13 +8,14 @@ module tb_ball_engine;
     reg [9:0] p1_y = 0, p2_y = 0;
     wire signed [10:0] ball_x, ball_y;
     wire [3:0] score1, score2;
-    wire point1, point2;
+    wire point1, point2, match_over, winner_p2;
 
     ball_engine dut (
         .clk100(clk100), .reset(reset), .frame_tick(frame_tick),
         .game_active(game_active), .p1_y(p1_y), .p2_y(p2_y),
         .ball_x(ball_x), .ball_y(ball_y), .score1(score1), .score2(score2),
-        .point1(point1), .point2(point2)
+        .point1(point1), .point2(point2),
+        .match_over(match_over), .winner_p2(winner_p2)
     );
 
     task check_position;
@@ -59,6 +60,17 @@ module tb_ball_engine;
                     expected1, expected2, expected_points, score1, score2, {point1, point2});
         end
     endtask
+
+    task check_match;
+        input expected_over, expected_p2;
+        begin
+            if ({match_over, winner_p2} !== {expected_over, expected_p2})
+                $fatal(1, "Expected match_over=%b, winner_p2=%b, got %b, %b",
+                    expected_over, expected_p2, match_over, winner_p2);
+        end
+    endtask
+
+    integer point;
 
     initial begin
         check_position(316, 236);
@@ -151,7 +163,55 @@ module tb_ball_engine;
         check_position(316, 236);
         check_score(0, 0, 2'b00);
 
-        $display("PASS: movement, pause, collisions, both scoring boundaries, point pulses, and serve reset");
+        // Keep the right paddle clear of the serve and score five right exits.
+        reset = 0;
+        p2_y = 0;
+        check_match(0, 0);
+        for (point = 1; point <= 5; point = point + 1) begin
+            check_y_after_frames(80, 469);
+            expect_x(636);
+            check_score(point[3:0] - 4'd1, 0, 2'b00);
+            frame_tick = 1;
+            check_position(316, 236);
+            check_score(point[3:0], 0, 2'b10);
+            check_match(point == 5, 0);
+        end
+        check_y_after_frames(100, 236);
+        expect_x(316);
+        check_score(5, 0, 2'b00);
+        check_match(1, 0);
+
+        // Start a new match. Bounce right once to set up the first left exit.
+        reset = 1;
+        check_position(316, 236);
+        check_score(0, 0, 2'b00);
+        check_match(0, 0);
+        reset = 0;
+        p1_y = 0;
+        p2_y = 400;
+        check_y_after_frames(222, 43);
+        expect_x(-4);
+        for (point = 1; point <= 5; point = point + 1) begin
+            frame_tick = 1;
+            check_position(316, 236);
+            check_score(0, point[3:0], 2'b01);
+            check_match(point == 5, point == 5);
+            if (point < 5) begin
+                check_y_after_frames(80, 469);
+                expect_x(-4);
+                check_score(0, point[3:0], 2'b00);
+            end
+        end
+        check_y_after_frames(100, 236);
+        expect_x(316);
+        check_score(0, 5, 2'b00);
+        check_match(1, 1);
+        reset = 1;
+        check_position(316, 236);
+        check_score(0, 0, 2'b00);
+        check_match(0, 0);
+
+        $display("PASS: movement, collisions, scoring, both winners, match freeze, and restart");
         $finish;
     end
 endmodule

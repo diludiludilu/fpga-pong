@@ -4,13 +4,15 @@ module ball_engine #(
     parameter integer LEFT_PADDLE_X = 24,
     parameter integer RIGHT_PADDLE_X = 608,
     parameter integer PADDLE_WIDTH = 8,
-    parameter integer PADDLE_HEIGHT = 64
+    parameter integer PADDLE_HEIGHT = 64,
+    parameter [3:0] WIN_SCORE = 4'd5
 ) (
     input wire clk100, reset, frame_tick, game_active,
     input wire [9:0] p1_y, p2_y,
     output reg signed [10:0] ball_x, ball_y,
     output reg [3:0] score1, score2,
-    output reg point1, point2
+    output reg point1, point2,
+    output wire match_over, winner_p2
 );
     localparam signed [10:0] START_X = 11'sd316;
     localparam signed [10:0] START_Y = 11'sd236;
@@ -41,6 +43,9 @@ module ball_engine #(
     wire miss_left = next_x <= -BALL_SIZE;
     wire miss_right = next_x >= FIELD_WIDTH;
 
+    assign winner_p2 = score2 == WIN_SCORE;
+    assign match_over = (score1 == WIN_SCORE) || winner_p2;
+
     always @(posedge clk100) begin
         point1 <= 1'b0;
         point2 <= 1'b0;
@@ -51,7 +56,7 @@ module ball_engine #(
             velocity_y <= VERTICAL_SPEED;
             score1 <= 4'd0;
             score2 <= 4'd0;
-        end else if (frame_tick && game_active) begin
+        end else if (frame_tick && game_active && !match_over) begin
             if (miss_left || miss_right) begin
                 ball_x <= START_X;
                 ball_y <= START_Y;

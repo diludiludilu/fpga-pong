@@ -7,11 +7,14 @@ module tb_ball_engine;
     reg reset = 1, frame_tick = 0, game_active = 0;
     reg [9:0] p1_y = 0, p2_y = 0;
     wire signed [10:0] ball_x, ball_y;
+    wire [3:0] score1, score2;
+    wire point1, point2;
 
     ball_engine dut (
         .clk100(clk100), .reset(reset), .frame_tick(frame_tick),
         .game_active(game_active), .p1_y(p1_y), .p2_y(p2_y),
-        .ball_x(ball_x), .ball_y(ball_y)
+        .ball_x(ball_x), .ball_y(ball_y), .score1(score1), .score2(score2),
+        .point1(point1), .point2(point2)
     );
 
     task check_position;
@@ -47,6 +50,16 @@ module tb_ball_engine;
         end
     endtask
 
+    task check_score;
+        input [3:0] expected1, expected2;
+        input [1:0] expected_points;
+        begin
+            if ({score1, score2, point1, point2} !== {expected1, expected2, expected_points})
+                $fatal(1, "Expected score %0d:%0d and points %b, got %0d:%0d and %b",
+                    expected1, expected2, expected_points, score1, score2, {point1, point2});
+        end
+    endtask
+
     initial begin
         check_position(316, 236);
         reset = 0;
@@ -64,10 +77,12 @@ module tb_ball_engine;
         reset = 1;
         check_position(316, 236);
         reset = 0;
-        // Reach each wall from the normal serve, then check the direction change.
+        // Keep the ball in play long enough to reach both walls.
+        p1_y = 64;
+        p2_y = 400;
         check_y_after_frames(78, 470);
         check_y_after_frames(1, 472);
-        expect_x(632);
+        expect_x(568);
         check_y_after_frames(1, 469);
         check_y_after_frames(156, 1);
         check_y_after_frames(1, 0);
@@ -98,7 +113,45 @@ module tb_ball_engine;
         check_y_after_frames(1, 452);
         expect_x(604);
 
-        $display("PASS: reset, frame gating, pause/resume, wall bounces, paddle hits and miss");
+        // The right side scores only after the last visible ball column leaves.
+        check_y_after_frames(8, 469);
+        expect_x(636);
+        check_score(0, 0, 2'b00);
+        game_active = 0;
+        frame_tick = 1;
+        check_position(636, 469);
+        check_score(0, 0, 2'b00);
+        game_active = 1;
+        check_position(316, 236);
+        check_score(1, 0, 2'b10);
+        frame_tick = 0;
+        check_position(316, 236);
+        check_score(1, 0, 2'b00);
+        check_y_after_frames(1, 239);
+        expect_x(320);
+
+        // On the next serve, return off the right paddle and miss the left.
+        p2_y = 400;
+        p1_y = 0;
+        check_y_after_frames(221, 43);
+        expect_x(-4);
+        check_score(1, 0, 2'b00);
+        frame_tick = 1;
+        check_position(316, 236);
+        check_score(1, 1, 2'b01);
+        frame_tick = 0;
+        check_position(316, 236);
+        check_score(1, 1, 2'b00);
+        check_y_after_frames(1, 239);
+        expect_x(312);
+        check_y_after_frames(80, 236);
+        expect_x(316);
+        check_score(1, 2, 2'b00);
+        reset = 1;
+        check_position(316, 236);
+        check_score(0, 0, 2'b00);
+
+        $display("PASS: movement, pause, collisions, both scoring boundaries, point pulses, and serve reset");
         $finish;
     end
 endmodule

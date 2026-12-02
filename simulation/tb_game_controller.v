@@ -5,7 +5,19 @@ module tb_game_controller;
  wire game_active,paused,game_over,game_reset;
  wire [1:0] state;
  always #5 clk100=~clk100;
- game_controller dut(.*);
+ game_controller dut (
+    .clk100(clk100),
+    .reset(reset),
+    .start_pause_press(start_pause_press),
+    .restart_press(restart_press),
+    .match_over(match_over),
+    .winner_p2(winner_p2),
+    .game_active(game_active),
+    .paused(paused),
+    .game_over(game_over),
+    .game_reset(game_reset),
+    .state(state)
+);
  task press_start;
  begin start_pause_press=1; @(posedge clk100); #1; start_pause_press=0; @(posedge clk100); #1; end
  endtask

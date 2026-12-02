@@ -4,7 +4,18 @@ module tb_paddle_controller;
  reg p1_up=0,p1_down=0,p2_up=0,p2_down=0;
  wire [9:0] p1_y,p2_y;
  always #5 clk100=~clk100;
- paddle_controller dut(.*);
+ paddle_controller dut (
+    .clk100(clk100),
+    .reset(reset),
+    .frame_tick(frame_tick),
+    .game_active(game_active),
+    .p1_up(p1_up),
+    .p1_down(p1_down),
+    .p2_up(p2_up),
+    .p2_down(p2_down),
+    .p1_y(p1_y),
+    .p2_y(p2_y)
+);
  task tick;
  begin frame_tick=1; @(posedge clk100); #1; frame_tick=0; @(posedge clk100); #1; end
  endtask

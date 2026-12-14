@@ -33,7 +33,7 @@ The FPGA generates a VGA display and controls a two-player Pong game. Players mo
 
 | Member | Responsibility | GitHub issue |
 |---|---|---|
-| Member 1 (you) | Project coordination, Vivado setup, top-level integration, board constraints, final FPGA test | [Issue #1](https://github.com/diludiludilu/fpga-pong/issues/1) |
+| Member 1 | Project coordination, Vivado setup, top-level integration, board constraints, final FPGA test | [Issue #1](https://github.com/diludiludilu/fpga-pong/issues/1) |
 | Member 2 | VGA timing and graphics rendering | [Issue #2](https://github.com/diludiludilu/fpga-pong/issues/2) |
 | Member 3 | Ball movement, collision detection, and scoring | [Issue #3](https://github.com/diludiludilu/fpga-pong/issues/3) |
 | Member 4 | Button conditioning, paddle control, and game state machine | [Issue #4](https://github.com/diludiludilu/fpga-pong/issues/4) |

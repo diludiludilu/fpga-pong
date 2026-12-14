@@ -1,23 +1,6 @@
-// ============================================================================
+
 // vga_timing.v  -  640 x 480 VGA timing generator (Member 2)
-//
-// Clock  : clk100 (100 MHz board clock). Everything runs on this one clock.
-// Pixel  : pixel_ce is a one-clk100-cycle enable pulse every 4 clocks
-//          (100 MHz / 4 = 25 MHz pixel rate). The counters only move when
-//          pixel_ce is high, so we never create a second clock.
-// Reset  : active-high, synchronous (to be confirmed with the team).
-//
-// Counter convention: h_count / v_count start at 0 at the first visible pixel.
-//
-//   Horizontal (pixels)               Vertical (lines)
-//   0   .. 639 : active (640)         0   .. 479 : active (480)
-//   640 .. 655 : front porch (16)     480 .. 489 : front porch (10)
-//   656 .. 751 : sync pulse (96)      490 .. 491 : sync pulse (2)
-//   752 .. 799 : back porch (48)      492 .. 524 : back porch (33)
-//   total      : 800                  total      : 525
-//
-// Sync pulses are active LOW for this mode.
-// ============================================================================
+
 `timescale 1ns / 1ps
 
 module vga_timing (

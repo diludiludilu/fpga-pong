@@ -1,10 +1,10 @@
 # Getting Started
 
-## 1. Get access to the private repository
+## 1. Get access to the repository
 
 Repository: https://github.com/diludiludilu/fpga-pong
 
-This repository is private. Sending the link alone does not give someone access. The owner must open **Settings → Collaborators → Add people**, enter each member's GitHub username, and send an invitation. Each member must accept it.
+The repository is public for reading and cloning. Collaborators require write access from the owner to push changes.
 
 Never share a GitHub password or personal access token with the group.
 
@@ -19,11 +19,11 @@ Use the same Vivado version where possible. The project coordinator is currently
 
 ## 3. Confirm the FPGA board
 
-Check the model printed on the physical board: Nexys A7-50T or Nexys A7-100T. Tell Member 1 the exact model. The FPGA part and XDC constraints depend on this choice. Do not select a device based only on the words "Artix-7".
+The project was implemented on the Nexys A7-100T, part `xc7a100tcsg324-1`. Confirm that the physical board matches before programming.
 
 ## 4. Clone the repository
 
-After accepting the invitation, open a terminal or Git Bash and run:
+Open a terminal or Git Bash and run:
 
 ```bash
 git clone https://github.com/diludiludilu/fpga-pong.git
@@ -108,18 +108,18 @@ Open the issue for your member number. Read its checklist, deliverables, and acc
 
 ## 7. Create the Vivado project
 
-Confirm the exact FPGA part first.
+Use the confirmed Nexys A7-100T part `xc7a100tcsg324-1`.
 
 1. Open Vivado.
 2. Select **Create Project**.
 3. Name it FPGA_VGA_PONG.
 4. Choose **RTL Project**.
-5. Add Verilog source files from the repository's rtl/ folder when they are ready.
-6. Add testbench files from simulation/ when running simulation.
-7. Add the board-specific XDC file from constraints/ only after the board variant and pin mapping are confirmed.
-8. Select the exact FPGA part or matching board definition.
+5. Add all seven Verilog design files from `rtl/` and set `pong_top` as the design top.
+6. Add the testbench files from `simulation/` as simulation sources; select the desired testbench as simulation top.
+7. Add `constraints/nexys_a7.xdc` after confirming the board.
+8. Select `xc7a100tcsg324-1`.
 9. Run Check Syntax or Run Simulation.
-10. Save the project locally.
+10. Run synthesis, implementation and generate the bitstream. Connect the board via USB-JTAG, open Hardware Manager, open the target and program the bitstream. Attach VGA, reset with SW0 and press CENTER to start. Save the Vivado project locally.
 
 Keep the source files in the repository folders as the team's shared copies. Do not create multiple competing copies of the same Verilog file.
 

@@ -1,13 +1,16 @@
 # FPGA constraints
 
-Place the board-specific Vivado .xdc file in this folder.
+[nexys_a7.xdc](nexys_a7.xdc) defines the board-level ports for the implemented Nexys A7-100T (`xc7a100tcsg324-1`) design. The XDC assigns 21 I/O bits using LVCMOS33, sets the 100 MHz clock constraint (10 ns), and configures the FPGA configuration-bank voltage.
 
-Before creating or using the XDC:
-1. Read the exact FPGA board variant printed on the physical Nexys A7.
-2. Select the matching FPGA part.
-3. Start from the official Digilent master XDC for that exact board variant.
-4. Uncomment only the pins used by this project.
-5. Verify pin names, I/O standards, and the 100 MHz clock constraint.
-6. Have another member review the pin mapping before programming the board.
+| Board signal | Package pin | Function |
+|---|---|---|
+| CLK100MHZ | E3 | System clock |
+| SW0 | J15 | Active-high system reset |
+| BTNL | P17 | Player 1 up |
+| BTND | P18 | Player 1 down |
+| BTNU | M18 | Player 2 up |
+| BTNR | M17 | Player 2 down |
+| BTNC | N17 | Game control |
+| VGA HSYNC / VSYNC | B11 / B12 | Sync outputs |
 
-Do not guess pin locations or reuse an XDC file for a different board variant.
+See the XDC for all 12 RGB pin assignments. The final button remapping is in `rtl/pong_top.v`, not in the physical constraints. Verify the board model before programming; do not reuse these pins for an unrelated board.

@@ -1,14 +1,15 @@
 # RTL source files
 
-Place synthesizable Verilog design modules in this folder.
+All seven synthesizable Verilog design modules are present:
 
-Suggested modules:
-- pong_top.v - top-level integration (Member 1)
-- vga_timing.v - VGA counters, pixel enable, sync, frame tick (Member 2)
-- pong_renderer.v - pixel colour and game-object rendering (Member 2)
-- input_conditioner.v - button synchronizer and debounce (Member 4)
-- paddle_controller.v - paddle movement and limits (Member 4)
-- game_controller.v - game state machine (Member 4)
-- ball_engine.v - ball movement, collision, and scoring (Member 3)
+| File | Responsibility |
+|---|---|
+| pong_top.v | Top-level integration and final button routing (Member 1) |
+| vga_timing.v | VGA counters, pixel enable, sync and frame tick (Member 2) |
+| pong_renderer.v | Combinational pixel colour and graphics (Member 2) |
+| ball_engine.v | Ball movement, collisions, scoring and winner detection (Member 3) |
+| input_conditioner.v | Button synchronization and debounce (Member 4) |
+| paddle_controller.v | Paddle movement and boundaries (Member 4) |
+| game_controller.v | Game state machine (Member 4) |
 
-These names are suggestions. Agree on module interfaces before adding code. Keep testbenches in simulation/, not in this folder.
+Set `pong_top` as the Vivado design top. All sequential modules use `clk100` and active-high synchronous reset. See [architecture](../docs/ARCHITECTURE.md) for the data flow, and keep testbenches in [simulation/](../simulation/).

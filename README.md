@@ -1,70 +1,81 @@
 # FPGA-Based VGA Pong Game
 
-## Digital System Design with HDL
+EC5202 – Digital System Design with HDL | Group 30  
+Department of Computer Engineering, University of Ruhuna
 
-A two-player Pong game implemented in Verilog HDL for the Digilent Nexys A7 Artix-7 FPGA board.
+A two-player Pong game implemented in Verilog HDL on a Digilent Nexys A7-100T FPGA. The design generates VGA video, reads onboard pushbuttons, moves the paddles and ball, detects collisions, keeps score, and controls match state.
 
-## Project overview
+## Hardware and tools
 
-The FPGA generates a VGA display and controls a two-player Pong game. Players move paddles using onboard pushbuttons. The ball moves automatically, detects wall and paddle collisions, and updates the score when a player misses.
+| Item | Value |
+|---|---|
+| Board | Digilent Nexys A7-100T (Artix-7) |
+| FPGA part | `xc7a100tcsg324-1` |
+| HDL / tool | Verilog / Vivado 2026.1 |
+| System clock | 100 MHz (10 ns) |
+| Pixel enable rate | 25 MHz |
+| VGA | 640 × 480 active, 800 × 525 total, approximately 59.52 Hz |
+| RGB | 12 bits (4 bits per channel) |
+| Winning score | 5 |
 
-## Target hardware and tools
+## Game controls
 
-- FPGA board: Digilent Nexys A7
-- FPGA family: Artix-7
-- Main clock: 100 MHz
-- Display: VGA, 640 x 480
-- HDL: Verilog
-- Development software: AMD Vivado 2026.1
+| Onboard control | Function |
+|---|---|
+| LEFT | Player 1 up |
+| DOWN | Player 1 down |
+| UP | Player 2 up |
+| RIGHT | Player 2 down |
+| CENTER | Start, pause, resume or restart |
+| SW0 | Active-high system reset |
 
-**Board check still required:** Confirm whether the physical board is the Nexys A7-50T or Nexys A7-100T before selecting the FPGA part or adding XDC pin constraints.
+After game over, press CENTER once to reset the match to READY and again to start. Turn SW0 off after resetting. The winner is determined by the score; the current renderer does not draw a separate winner message.
 
-## Planned features
+## Architecture and contributions
 
-- VGA display generation
-- Two-player paddle control
-- Ball movement
-- Wall and paddle collision detection
-- Score management
-- Start, pause, resume, and restart
-- Winner detection
-
-## Team responsibilities and GitHub tasks
-
-| Member | Responsibility | GitHub issue |
+| Member | Modules / responsibility | Task |
 |---|---|---|
-| Member 1 | Project coordination, Vivado setup, top-level integration, board constraints, final FPGA test | [Issue #1](https://github.com/diludiludilu/fpga-pong/issues/1) |
-| Member 2 | VGA timing and graphics rendering | [Issue #2](https://github.com/diludiludilu/fpga-pong/issues/2) |
-| Member 3 | Ball movement, collision detection, and scoring | [Issue #3](https://github.com/diludiludilu/fpga-pong/issues/3) |
-| Member 4 | Button conditioning, paddle control, and game state machine | [Issue #4](https://github.com/diludiludilu/fpga-pong/issues/4) |
+| Dilsan P. | `pong_top`, constraints, integration, FPGA implementation | [#1](https://github.com/diludiludilu/fpga-pong/issues/1) |
+| Kumaranayaka K.I.S | `vga_timing`, `pong_renderer` | [#2](https://github.com/diludiludilu/fpga-pong/issues/2) |
+| Hirukshanan L. | `ball_engine`, collisions and scoring | [#3](https://github.com/diludiludilu/fpga-pong/issues/3) |
+| Yapa Y.M.S.N. | `input_conditioner`, `paddle_controller`, `game_controller` | [#4](https://github.com/diludiludilu/fpga-pong/issues/4) |
 
-The issues contain detailed checklists, deliverables, and acceptance checks. They are not assigned to GitHub accounts yet because the other members' usernames are not known.
+The sequential logic uses one 100 MHz clock. Pixel and frame enables control updates; ball and paddle positions update once per frame while gameplay is active. Graphics are generated combinationally without a framebuffer.
 
-## Documentation
+## Build and run
 
-- [Full project plan, responsibilities, and six-week timeline](docs/PROJECT_PLAN.md)
-- [System architecture and proposed module interfaces](docs/ARCHITECTURE.md)
-- [Getting started, GitHub workflow, and Vivado setup](docs/GETTING_STARTED.md)
-- [Contribution and pull-request rules](CONTRIBUTING.md)
+1. Clone this repository and open Vivado 2026.1.
+2. Create an RTL project for `xc7a100tcsg324-1`.
+3. Add all seven Verilog files from [rtl/](rtl/) and set `pong_top` as the design top.
+4. Add [constraints/nexys_a7.xdc](constraints/nexys_a7.xdc). Add [simulation/](simulation/) testbenches as simulation sources and select the desired simulation top.
+5. Run behavioral simulation, synthesis, implementation and bitstream generation.
+6. Connect the Nexys A7-100T via USB-JTAG and attach a VGA monitor. In Hardware Manager, open the target and program the generated bitstream.
+7. Reset with SW0, release reset, and press CENTER to start.
 
-## Repository layout
+See [setup instructions](docs/GETTING_STARTED.md) and [architecture](docs/ARCHITECTURE.md).
 
-- rtl/ - synthesizable Verilog design modules
-- constraints/ - board-specific XDC constraints
-- simulation/ - testbenches and simulation notes
-- docs/ - project documentation
-- vivado/ - optional Vivado project files, if the team agrees to track them
+## Verification and implementation results
 
-## How the team works
+The uploaded Vivado hardware project was built and programmed successfully. The team reported 10/10 physical tests passed, covering both paddle controls, wall/paddle collisions, both players scoring and winning, pause/resume, restart and reset.
 
-1. Every member reads the project plan and their GitHub issue.
-2. Each member works on a separate Git branch.
-3. Test the module before opening a pull request.
-4. Ask another member to review the pull request.
-5. Merge reviewed work into main.
+| Metric | Archived result |
+|---|---|
+| Setup slack (WNS) | +0.652 ns |
+| Hold slack (WHS) | +0.152 ns |
+| LUTs | 375 synthesized / 374 placed (approximately 0.59%) |
+| Registers | 206 |
+| BRAM / DSP | 0 / 0 |
+| Estimated on-chip power | 0.102 W (tool estimate, not measured) |
 
-Do not push directly to main. See CONTRIBUTING.md.
+The internal timing requirements were met; external I/O delay methodology warnings were noted. Six module testbenches and two integration testbenches are included. Earlier integration simulations passed, but the archived full-match regression reported `FAIL: Paddle movement` at 450 ns. The top-level testbench stimuli have been updated to the final mapping; fresh passing integration and full-match logs have not been supplied. See [simulation status](simulation/README.md).
 
-## Current project status
+[Hardware demonstration videos](https://drive.google.com/drive/folders/1z5YC36GuKotLDgcLKBq7HurftmK0Oh6o) (access depends on Drive permissions).
 
-**Planning and setup.** The repository has the team plan and task issues. RTL modules, constraints, testbenches, and FPGA hardware results will be added as the team develops and tests them.
+## Repository structure
+
+- [rtl/](rtl/): seven synthesizable Verilog modules
+- [constraints/](constraints/): board pin and clock constraints
+- [simulation/](simulation/): eight testbenches and verification notes
+- [docs/](docs/): architecture, setup and original project plan
+
+The original [project plan](docs/PROJECT_PLAN.md) records the planning-stage targets. See [CONTRIBUTING.md](CONTRIBUTING.md) for the team's contribution workflow. Generated Vivado files and licenses are not tracked.

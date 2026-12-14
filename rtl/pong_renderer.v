@@ -1,4 +1,24 @@
-
+// ============================================================================
+// pong_renderer.v  -  decides the colour of the current VGA pixel (Member 2)
+//
+// Purely combinational: for the pixel (pixel_x, pixel_y) that vga_timing is
+// currently scanning, look at the game-object positions and pick one colour.
+// Because it has no clock, rgb lines up with hsync/vsync from vga_timing
+// without any extra delay.
+//
+// The renderer only READS positions and scores. It never changes them.
+//
+// Interface matches Member 3's ball_engine:
+//   ball_x / ball_y : signed 11-bit, top-left corner of an 8x8 ball
+//                     (ball_x can be negative while the ball leaves the left side)
+//   p1_y / p2_y     : 10-bit, top edge of each 8x64 paddle
+//   score1 / score2 : 4-bit (0..15)
+//
+// rgb = {R[3:0], G[3:0], B[3:0]}
+//
+// TEST_PATTERN = 1 ignores the game inputs and draws 8 colour bars. Use it
+// as the very first check on a real monitor.
+// ============================================================================
 `timescale 1ns / 1ps
 
 module pong_renderer #(

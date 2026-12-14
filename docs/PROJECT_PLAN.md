@@ -1,5 +1,7 @@
 # Project Plan: FPGA-Based VGA Pong
 
+> Historical planning document. For the implemented board, controls, verification status and build procedure, see the [current README](../README.md).
+
 ## 1. Project goal
 
 Build a two-player Pong game in Verilog HDL and run it on a Digilent Nexys A7 Artix-7 FPGA board. The FPGA will generate a VGA picture, read the board's pushbuttons, move two paddles and a ball, detect collisions, and keep score.

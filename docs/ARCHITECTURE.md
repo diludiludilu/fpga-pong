@@ -4,7 +4,7 @@
 
 The Pong design is split into small Verilog modules. Each module has one main job. The modules connect in the top-level module, pong_top.
 
-The planned data flow is:
+The implemented data flow is:
 
 1. The 100 MHz board clock drives the synchronous design.
 2. VGA timing creates a pixel-enable pulse, pixel coordinates, sync signals, active-video, and a frame tick.
@@ -62,7 +62,7 @@ Suggested outputs:
 - vsync
 - frame_tick
 
-Initial 640 x 480 timing target:
+Implemented 640 x 480 timing:
 
 | Horizontal section | Pixel clocks |
 |---|---:|
@@ -80,14 +80,14 @@ Initial 640 x 480 timing target:
 | Back porch | 33 |
 | Total | 525 |
 
-The standard 640 x 480 mode uses a nominal pixel clock of about 25.175 MHz and negative-going sync pulses. The first implementation may use a 25 MHz pixel enable derived from 100 MHz, then must be checked on the actual monitor. With 800 x 525 totals, 25 MHz gives approximately 59.5 frames per second.
+The standard 640 x 480 mode uses a nominal pixel clock of about 25.175 MHz and negative-going sync pulses. This implementation uses a 25 MHz pixel enable derived from 100 MHz and was demonstrated on the physical monitor. With 800 x 525 totals, the frame rate is approximately 59.52 Hz.
 
 For the values above, the usual sync intervals are:
 - Horizontal sync low when pixel_x is from 656 through 751.
 - Vertical sync low when pixel_y is 490 or 491.
 - Active video when pixel_x is less than 640 and pixel_y is less than 480.
 
-These are starting values. Verify the module's counter convention and testbench boundaries carefully.
+These are the implemented counter intervals.
 
 ### pong_renderer (Member 2)
 
@@ -157,7 +157,7 @@ Suggested states:
 - PAUSED
 - GAME_OVER
 
-The team must agree whether start and pause use one button or separate buttons, and document the behavior.
+The centre button starts, pauses and resumes the game. In GAME_OVER it resets the match to READY; a subsequent press starts another match.
 
 ## 4. Clock and reset rules
 
@@ -166,22 +166,23 @@ The team must agree whether start and pause use one button or separate buttons, 
 - pixel_ce should enable VGA coordinate updates at the effective pixel rate.
 - frame_tick should be a one-cycle pulse once per frame and can enable paddle/ball updates.
 - Button synchronization and debounce logic should use clk100.
-- Agree one internal reset polarity and synchronous/asynchronous reset style before modules are written. Convert the physical board reset polarity in pong_top if needed.
+- The design uses active-high synchronous reset. SW0 provides system reset; the match restart pulse resets only the ball and paddles (including scores).
 - Do not connect asynchronous pushbuttons directly to game-state registers.
 
-## 5. Proposed button mapping
+## 5. Final button mapping
 
-This is a logical proposal, not a verified pinout:
+The hardware-tested Nexys A7-100T uses the following logical connections in pong_top.v. Physical package pins are defined in [nexys_a7.xdc](../constraints/nexys_a7.xdc).
 
-| Button | Proposed action |
+| Button | Action |
 |---|---|
-| BTNU | Player 1 up |
+| BTNL | Player 1 up |
 | BTND | Player 1 down |
-| BTNL | Player 2 up |
+| BTNU | Player 2 up |
 | BTNR | Player 2 down |
-| BTNC | Start / pause / restart, depending on game state |
+| BTNC | Start / pause / resume / restart |
+| SW0 | Active-high system reset |
 
-Member 1 and Member 4 must verify the physical button names and pin locations using the official constraints for the exact Nexys A7 variant. Update this table if the physical layout or team decision requires a different mapping.
+The original UP/LEFT allocation was exchanged at the top-level signal connections; no XDC pin assignments changed.
 
 ## 6. Interface agreement before coding
 

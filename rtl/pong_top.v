@@ -176,9 +176,9 @@ module pong_top #(
         .frame_tick(frame_tick),
         .game_active(game_active),
 
-        .p1_up(up_level),
+        .p1_up(left_level),
         .p1_down(down_level),
-        .p2_up(left_level),
+        .p2_up(up_level),
         .p2_down(right_level),
 
         .p1_y(p1_y),

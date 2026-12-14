@@ -135,7 +135,7 @@ module tb_pong_top;
 
         // TEST 6: Independent paddle movement
         @(negedge clk100);
-        btn_up = 1;
+        btn_left = 1;
         btn_right = 1;
 
         repeat (12) @(negedge clk100);
@@ -156,7 +156,7 @@ module tb_pong_top;
         $display("PASS: Frame-based ball movement");
 
         @(negedge clk100);
-        btn_up = 0;
+        btn_left = 0;
         btn_right = 0;
 
         repeat (12) @(negedge clk100);

@@ -19,8 +19,9 @@ module tb_pong_renderer;
 
     reg         [9:0]  pixel_x, pixel_y;
     reg                video_on;
-    reg         [9:0]  p1_y, p2_y;
-    reg  signed [10:0] ball_x, ball_y;
+    reg         [8:0]  p1_y, p2_y;
+    reg  signed [10:0] ball_x;
+    reg  signed [9:0]  ball_y;
     reg         [3:0]  score1, score2;
 
     wire [11:0] rgb_game, rgb_bars;
@@ -90,10 +91,10 @@ module tb_pong_renderer;
 
     initial begin
         // Known game state
-        p1_y   = 10'd100;    // paddle 1 covers y 100..163, x 24..31
-        p2_y   = 10'd300;    // paddle 2 covers y 300..363, x 608..615
+        p1_y   = 9'd100;    // paddle 1 covers y 100..163, x 24..31
+        p2_y   = 9'd300;    // paddle 2 covers y 300..363, x 608..615
         ball_x = 11'sd200;   // ball covers x 200..207
-        ball_y = 11'sd240;   //          y 240..247
+        ball_y = 10'sd240;   //          y 240..247
         score1 = 4'd3;
         score2 = 4'd7;
 
@@ -157,9 +158,9 @@ module tb_pong_renderer;
         check(  3, 244, 1, 0, BALL, "ball at x=-4, pixel 3");
         check(  4, 244, 1, 0, BG,   "ball at x=-4, pixel 4");
         // Ball overlapping paddle 1: ball must win (drawn on top)
-        ball_x = 11'sd26; ball_y = 11'sd120;
+        ball_x = 11'sd26; ball_y = 10'sd120;
         check( 28, 122, 1, 0, BALL, "ball drawn over paddle");
-        ball_x = 11'sd200; ball_y = 11'sd240;
+        ball_x = 11'sd200; ball_y = 10'sd240;
 
         // ---------- 8. Scores (digit box 24x40 at y 16..55) ----------
         // score1 = 3 at x 264..287. Font "3" row 0 = 111, row 1 = 001

@@ -91,8 +91,8 @@ module tb_pong_match;
         repeat (12) @(negedge clk100);
         tick();
 
-        if (dut.p1_y !== 10'd204 ||
-            dut.p2_y !== 10'd204)
+        if (dut.p1_y !== 9'd204 ||
+            dut.p2_y !== 9'd204)
             $fatal(1, "FAIL: Paddle movement");
 
         btn_up = 0;
@@ -142,7 +142,7 @@ module tb_pong_match;
 
         if (dut.score1 !== 4'd5 ||
             dut.ball_x !== 11'sd316 ||
-            dut.ball_y !== 11'sd236)
+            dut.ball_y !== 10'sd236)
             $fatal(1, "FAIL: Game over freeze");
 
         $display("PASS: Match freeze");
@@ -155,9 +155,9 @@ module tb_pong_match;
             dut.score2 !== 4'd0 ||
             dut.match_over !== 1'b0 ||
             dut.ball_x !== 11'sd316 ||
-            dut.ball_y !== 11'sd236 ||
-            dut.p1_y !== 10'd208 ||
-            dut.p2_y !== 10'd208)
+            dut.ball_y !== 10'sd236 ||
+            dut.p1_y !== 9'd208 ||
+            dut.p2_y !== 9'd208)
             $fatal(1, "FAIL: Match restart");
 
         $display("PASS: Centre button restart");
@@ -170,7 +170,7 @@ module tb_pong_match;
 
         if (dut.state !== 2'd1 ||
             dut.ball_x !== 11'sd320 ||
-            dut.ball_y !== 11'sd239)
+            dut.ball_y !== 10'sd239)
             $fatal(1, "FAIL: Second match");
 
         $display("PASS: Second match started");
@@ -188,7 +188,7 @@ btn_right = 1;
 repeat (12) @(negedge clk100);
 repeat (52) tick();
 
-if (dut.p2_y !== 10'd416)
+if (dut.p2_y !== 9'd416)
     $fatal(1, "FAIL: Player 2 positioning");
 
 btn_right = 0;

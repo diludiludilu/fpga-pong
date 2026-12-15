@@ -94,8 +94,8 @@ These are the implemented counter intervals.
 Suggested inputs:
 - pixel_x, pixel_y
 - video_on
-- p1_y, p2_y
-- ball_x, ball_y
+- p1_y[8:0], p2_y[8:0] (unsigned)
+- ball_x[10:0], ball_y[9:0] (signed)
 - score1, score2
 
 Suggested output:
@@ -118,8 +118,8 @@ Suggested inputs:
 - Clean player direction controls
 
 Suggested outputs:
-- p1_y
-- p2_y
+- p1_y[8:0]
+- p2_y[8:0]
 
 The paddles must be clamped so their top and bottom edges remain inside the 480-pixel playfield.
 
@@ -128,12 +128,12 @@ The paddles must be clamped so their top and bottom edges remain inside the 480-
 Suggested inputs:
 - clk100, reset, frame_tick
 - game_active
-- p1_y, p2_y
+- p1_y[8:0], p2_y[8:0]
 - Agreed paddle and ball dimensions
 
 Suggested outputs:
-- ball_x, ball_y
-- score1, score2
+- ball_x[10:0], ball_y[9:0] (signed)
+- score1[3:0], score2[3:0] (unsigned interface; storage sized to WIN_SCORE)
 - A point-scored or round-reset event if the game controller needs one
 
 The ball engine owns the ball's movement, collision decisions, and score update unless the team agrees to split score storage into a separate module.

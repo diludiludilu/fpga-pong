@@ -86,9 +86,9 @@ module tb_pong_top;
 
         if (dut.state !== 2'd0 ||
             dut.ball_x !== 11'sd316 ||
-            dut.ball_y !== 11'sd236 ||
-            dut.p1_y !== 10'd208 ||
-            dut.p2_y !== 10'd208 ||
+            dut.ball_y !== 10'sd236 ||
+            dut.p1_y !== 9'd208 ||
+            dut.p2_y !== 9'd208 ||
             dut.score1 !== 4'd0 ||
             dut.score2 !== 4'd0)
             $fatal(1, "FAIL: Initial reset");
@@ -119,7 +119,7 @@ module tb_pong_top;
         wait_frame();
 
         if (dut.ball_x !== 11'sd316 ||
-            dut.ball_y !== 11'sd236)
+            dut.ball_y !== 10'sd236)
             $fatal(1, "FAIL: READY state movement");
 
         $display("PASS: READY state");
@@ -142,15 +142,15 @@ module tb_pong_top;
 
         wait_frame();
 
-        if (dut.p1_y !== 10'd204 ||
-            dut.p2_y !== 10'd212)
+        if (dut.p1_y !== 9'd204 ||
+            dut.p2_y !== 9'd212)
             $fatal(1, "FAIL: Paddle movement");
 
         $display("PASS: Both paddle controls");
 
         // TEST 7: Ball movement
         if (dut.ball_x !== 11'sd320 ||
-            dut.ball_y !== 11'sd239)
+            dut.ball_y !== 10'sd239)
             $fatal(1, "FAIL: Ball movement");
 
         $display("PASS: Frame-based ball movement");
@@ -171,9 +171,9 @@ module tb_pong_top;
         wait_frame();
 
         if (dut.ball_x !== 11'sd320 ||
-            dut.ball_y !== 11'sd239 ||
-            dut.p1_y !== 10'd204 ||
-            dut.p2_y !== 10'd212)
+            dut.ball_y !== 10'sd239 ||
+            dut.p1_y !== 9'd204 ||
+            dut.p2_y !== 9'd212)
             $fatal(1, "FAIL: Movement while paused");
 
         $display("PASS: Pause and freeze");
@@ -188,7 +188,7 @@ module tb_pong_top;
         wait_frame();
 
         if (dut.ball_x !== 11'sd324 ||
-            dut.ball_y !== 11'sd242)
+            dut.ball_y !== 10'sd242)
             $fatal(1, "FAIL: Resume movement");
 
         $display("PASS: Resume game");
@@ -202,9 +202,9 @@ module tb_pong_top;
 
         if (dut.state !== 2'd0 ||
             dut.ball_x !== 11'sd316 ||
-            dut.ball_y !== 11'sd236 ||
-            dut.p1_y !== 10'd208 ||
-            dut.p2_y !== 10'd208 ||
+            dut.ball_y !== 10'sd236 ||
+            dut.p1_y !== 9'd208 ||
+            dut.p2_y !== 9'd208 ||
             dut.score1 !== 4'd0 ||
             dut.score2 !== 4'd0)
             $fatal(1, "FAIL: Final system reset");

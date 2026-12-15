@@ -5,8 +5,9 @@ module tb_ball_engine;
     always #5 clk100 = !clk100;
 
     reg reset = 1, frame_tick = 0, game_active = 0;
-    reg [9:0] p1_y = 0, p2_y = 0;
-    wire signed [10:0] ball_x, ball_y;
+    reg [8:0] p1_y = 0, p2_y = 0;
+    wire signed [10:0] ball_x;
+    wire signed [9:0] ball_y;
     wire [3:0] score1, score2;
     wire point1, point2, match_over, winner_p2;
 

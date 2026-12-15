@@ -59,15 +59,15 @@ module pong_top #(
     // 4. Paddle positions
     // =========================================
 
-    wire [9:0] p1_y;
-    wire [9:0] p2_y;
+    wire [8:0] p1_y;
+    wire [8:0] p2_y;
 
     // =========================================
     // 5. Ball and scoring signals
     // =========================================
 
     wire signed [10:0] ball_x;
-    wire signed [10:0] ball_y;
+    wire signed [9:0] ball_y;
 
     wire [3:0] score1;
     wire [3:0] score2;

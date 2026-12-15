@@ -33,6 +33,9 @@ After game over, press CENTER once to reset the match to READY and again to star
 
 ## Architecture and contributions
 
+<img width="2884" height="5832" alt="diludiludilu-fpga-pong-diagram" src="https://github.com/user-attachments/assets/762b3484-09c6-4c67-ae2c-3f1b291e9428" />
+
+
 | Member | Modules / responsibility | Task |
 |---|---|---|
 | Dilsan P. | `pong_top`, constraints, integration, FPGA implementation | [#1](https://github.com/diludiludilu/fpga-pong/issues/1) |

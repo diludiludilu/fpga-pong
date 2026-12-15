@@ -9,9 +9,9 @@
 // The renderer only READS positions and scores. It never changes them.
 //
 // Interface matches Member 3's ball_engine:
-//   ball_x / ball_y : signed 11-bit, top-left corner of an 8x8 ball
+//   ball_x : signed 11-bit, ball_y : signed 10-bit; top-left of an 8x8 ball
 //                     (ball_x can be negative while the ball leaves the left side)
-//   p1_y / p2_y     : 10-bit, top edge of each 8x64 paddle
+//   p1_y / p2_y     : 9-bit, top edge of each 8x64 paddle
 //   score1 / score2 : 4-bit (0..15)
 //
 // rgb = {R[3:0], G[3:0], B[3:0]}
@@ -32,10 +32,10 @@ module pong_renderer #(
     input  wire              [9:0]  pixel_x,
     input  wire              [9:0]  pixel_y,
     input  wire                     video_on,
-    input  wire              [9:0]  p1_y,
-    input  wire              [9:0]  p2_y,
+    input  wire              [8:0]  p1_y,
+    input  wire              [8:0]  p2_y,
     input  wire signed       [10:0] ball_x,
-    input  wire signed       [10:0] ball_y,
+    input  wire signed       [9:0]  ball_y,
     input  wire              [3:0]  score1,
     input  wire              [3:0]  score2,
     output reg               [11:0] rgb
@@ -91,7 +91,8 @@ module pong_renderer #(
         input [9:0] px, py;
         input [9:0] x0, y0;
         reg   [9:0] dx, dy;
-        reg   [2:0] col, row;
+        reg   [1:0] col;
+        reg   [2:0] row;
         reg  [14:0] bits;
         begin
             digit_on = 1'b0;
@@ -110,6 +111,7 @@ module pong_renderer #(
     // Signed copies of the pixel position so they compare correctly with
     // the signed ball position (which may be negative).
     wire signed [10:0] sx = {1'b0, pixel_x};
+    // Keep 11 signed bits here: pixel_y includes blanking up to 524.
     wire signed [10:0] sy = {1'b0, pixel_y};
 
     wire ball_on = (sx >= ball_x) && (sx < ball_x + BALL_SIZE) &&

@@ -7,8 +7,9 @@ module paddle_controller #(
 ) (
     input wire clk100, reset, frame_tick, game_active,
     input wire p1_up, p1_down, p2_up, p2_down,
-    output reg [9:0] p1_y, p2_y
+    output reg [8:0] p1_y, p2_y
 );
+    // 9-bit positions cover the 640x480 playfield (Y = 0..416).
     localparam integer MAX_Y = FIELD_HEIGHT-PADDLE_HEIGHT;
     always @(posedge clk100) begin
         if (reset) begin

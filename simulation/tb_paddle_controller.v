@@ -2,7 +2,7 @@
 module tb_paddle_controller;
  reg clk100=0, reset=1, frame_tick=0, game_active=0;
  reg p1_up=0,p1_down=0,p2_up=0,p2_down=0;
- wire [9:0] p1_y,p2_y;
+ wire [8:0] p1_y,p2_y;
  always #5 clk100=~clk100;
  paddle_controller dut (
     .clk100(clk100),

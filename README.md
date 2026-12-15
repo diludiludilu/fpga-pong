@@ -57,7 +57,11 @@ The sequential logic uses one 100 MHz clock. Pixel and frame enables control upd
 
 See [setup instructions](docs/GETTING_STARTED.md) and [architecture](docs/ARCHITECTURE.md).
 
-## Verification and implementation results
+## Bit-width optimization candidate
+
+This branch narrows paddle Y to 9 unsigned bits (0–416), ball Y to 10 signed bits (including wall-crossing calculations), and the velocity registers to widths derived from their speed constants (4 and 3 signed bits at the default speeds). Score storage is sized from `WIN_SCORE` (3 bits for five points), with the existing 4-bit external score interface retained for thresholds up to 15. The VGA counters remain 10 bits and the ball X coordinate remains 11 signed bits. These changes target the existing 640 × 480 design; changes to resolution or maximum speed require renewed range analysis. The results below refer to the original hardware-tested implementation, not this optimization candidate. Fresh simulation, synthesis, implementation and board tests are required before promotion to `main`.
+
+## Verification and implementation results (baseline)
 
 The uploaded Vivado hardware project was built and programmed successfully. The team reported 10/10 physical tests passed, covering both paddle controls, wall/paddle collisions, both players scoring and winning, pause/resume, restart and reset.
 

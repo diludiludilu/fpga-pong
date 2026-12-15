@@ -15,6 +15,8 @@ Add these as Vivado simulation sources; select one testbench as the simulation t
 
 ## Verification status
 
+The bit-width optimization candidate updates the affected testbench interfaces and expected-value literals. No new Vivado simulation, synthesis, or hardware result has been recorded for this candidate. Retest all eight benches and compare utilization/timing against the baseline before merging.
+
 Earlier module and integration testing was recorded by the team. The hardware team reported ten successful physical test cases on the Nexys A7-100T.
 
 The archived full-match simulator log reported `PASS: Match started`, followed by `FAIL: Paddle movement` at 450 ns (tb_pong_match.v, line 96). The final top-level mapping was changed to LEFT/DOWN for Player 1 and UP/RIGHT for Player 2. The system integration testbench now uses LEFT and RIGHT to exercise independent paddle movement. The full-match test already uses UP and LEFT together; its failure is not established to be caused by the remapping.
